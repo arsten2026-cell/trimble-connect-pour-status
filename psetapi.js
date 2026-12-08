@@ -43,7 +43,9 @@
     return {
       name: cur.name || def.name,
       description: cur.description != null ? cur.description : def.description,
-      schema: Object.assign({}, cur.schema, { props }),
+      // the schema as Connect sent it, without its own "v" (live 08.12.2026, 1028: "The schema is invalid: Property 'v' has
+      // not been defined" - the GET returns the schema with a version inside it, a PATCH may not carry it back)
+      schema: Object.assign(Object.fromEntries(Object.entries(cur.schema || {}).filter(([k]) => k !== "v")), { props }),
       i18n: mergeI18n(cur.i18n, def.i18n, missing),
       // no "v": live 19.11.2026 (1028) the service answers 422 "Property 'v' has not been defined" to it, so a definition
       // that missed a field was never extended and every load logged the error
